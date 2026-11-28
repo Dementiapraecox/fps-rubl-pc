@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090b10">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="./manifest.json">
+<title>FPS / РУБЛЬ — Конфигуратор ПК</title>
+<style>
+  :root {
+    --bg: #090b10;
+    --bg-elev: #111520;
+    --card: rgba(20, 25, 38, 0.88);
+    --card-solid: #141926;
+    --card-hover: #1b2234;
+    --border: rgba(148, 163, 184, 0.14);
+    --border-strong: rgba(0, 230, 118, 0.45);
+    --neon: #00e676;
+    --neon-soft: rgba(0, 230, 118, 0.14);
+    --cyan: #22d3ee;
+    --purple: #a855f7;
+    --amber: #fbbf24;
+    --rose: #fb7185;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --dim: #64748b;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background:
+      radial-gradient(circle at 12% 8%, rgba(0, 230, 118, 0.09), transparent 36%),
+      radial-gradient(circle at 88% 14%, rgba(34, 211, 238, 0.08), transparent 40%),
+      radial-gradient(circle at 50% 100%, rgba(168, 85, 247, 0.07), transparent 45%),
+      var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+    min-height: 100vh;
+    padding: 16px 14px 40px;
+  }
+
+  .app {
+    max-width: 1240px;
+    margin: 0 auto;
+  }
+
+  /* Header */
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    padding: 16px 18px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    backdrop-filter: blur(14px);
+    margin-bottom: 18px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .brand-logo {
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
+    background: linear-gradient(135deg, rgba(0, 230, 118, 0.22), rgba(34, 211, 238, 0.18));
+    border: 1px solid rgba(0, 230, 118, 0.4);
+    display: grid;
+    place-items: center;
+    font-size: 1.35rem;
+    box-shadow: 0 0 22px rgba(0, 230, 118, 0.18);
+  }
+
+  .brand h1 {
+    font-size: 1.3rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .brand h1 .slash { color: var(--neon); }
+  .brand h1 .fps { color: var(--cyan); }
+
+  .brand-sub {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .top-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .pill-btn {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 13px;
+    border-radius: 11px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.18s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .pill-btn:hover {
+    border-color: rgba(148, 163, 184, 0.35);
+    background: var(--card-hover);
+    transform: translateY(-1px);
+  }
+
+  .pill-btn.install-btn {
+    display: none;
+    background: var(--neon-soft);
+    border-color: var(--border-strong);
+    color: var(--neon);
+  }
+
+  /* Layout */
+  .layout {
+    display: grid;
+    grid-template-columns: 370px 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+
+  @media (max-width: 960px) {
+    .layout { grid-template-columns: 1fr; }
+  }
+
+  .glass-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 18px;
+    backdrop-filter: blur(14px);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+  }
+
+  .section-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .section-title span.hint {
+    font-size: 0.74rem;
+    font-weight: 500;
+    color: var(--muted);
+  }
+
+  /* Controls */
+  .block {
+    margin-bottom: 18px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .block:last-of-type {
+    border-bottom: none;
+    padding-bottom: 4px;
+    margin-bottom: 12px;
+  }
+
+  .budget-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 8px;
+  }
+
+  .budget-head .lbl {
+    font-size: 0.84rem;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .budget-head .val {
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: var(--neon);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .step-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .step-btn {
+    background: #0d111b;
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 10px;
+    border-radius: 10px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.15s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    user-select: none;
+  }
+
+  .step-btn:hover {
+    border-color: var(--border-strong);
+    background: #131b2b;
+    color: var(--neon);
+  }
+
+  .step-btn:active {
+    transform: scale(0.98);
+  }
+
+  input[type="range"] {
+    width: 100%;
+    height: 6px;
+    border-radius: 999px;
+    background: #1e2638;
+    accent-color: var(--neon);
+    cursor: pointer;
+    margin-bottom: 10px;
+  }
+
+  input[type="number"], input[type="text"] {
+    width: 100%;
+    background: #0c0f18;
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 9px 12px;
+    border-radius: 10px;
+    font-size: 0.92rem;
+    outline: none;
+    transition: 0.15s;
+  }
+
+  input[type="number"]:focus, input[type="text"]:focus {
+    border-color: var(--neon);
+    box-shadow: 0 0 0 3px rgba(0, 230, 118, 0.12);
+  }
+
+  .chips {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .chips.cols-3 {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .chip {
+    background: #0d111b;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 9px 10px;
+    border-radius: 11px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-align: center;
+    cursor: pointer;
+    transition: 0.15s ease;
+    user-select: none;
+  }
+
+  .chip:hover {
+    color: #fff;
+    border-color: rgba(148, 163, 184, 0.35);
+    background: #131927;
+  }
+
+  .chip.active {
+    background: linear-gradient(135deg, rgba(0, 230, 118, 0.18), rgba(34, 211, 238, 0.1));
+    border-color: var(--border-strong);
+    color: #fff;
+    box-shadow: 0 0 16px rgba(0, 230, 118, 0.14);
+  }
+
+  .cta-btn {
+    width: 100%;
+    padding: 14px 16px;
+    border: none;
+    border-radius: 13px;
+    background: linear-gradient(135deg, #00e676, #10b981);
+    color: #041d10;
+    font-size: 0.96rem;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    cursor: pointer;
+    transition: 0.18s ease;
+    box-shadow: 0 8px 24px rgba(0, 230, 118, 0.25);
+  }
+
+  .cta-btn:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.06);
+  }
+
+  .cta-btn:active {
+    transform: translateY(0);
+  }
+
+  /* Rules Banner */
+  .rules-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  @media (max-width: 720px) {
+    .rules-bar { grid-template-columns: 1fr; }
+  }
+
+  .rule-box {
+    background: #0d111b;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 0.76rem;
+  }
+
+  .rule-box strong {
+    display: block;
+    font-size: 0.8rem;
+    margin-bottom: 2px;
+  }
+
+  .rule-box.strict strong { color: var(--rose); }
+  .rule-box.retail strong { color: var(--cyan); }
+  .rule-box.flex strong { color: var(--neon); }
+  .rule-box p { color: var(--muted); }
+
+  /* KPI Grid */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  @media (max-width: 720px) {
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  .kpi {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 14px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .kpi::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--neon), transparent);
+    opacity: 0.55;
+  }
+
+  .kpi .k-lbl {
+    font-size: 0.74rem;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .kpi .k-val {
+    font-size: 1.38rem;
+    font-weight: 800;
+    margin-top: 4px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .kpi .k-sub {
+    font-size: 0.73rem;
+    color: var(--dim);
+    margin-top: 3px;
+  }
+
+  .c-neon { color: var(--neon); }
+  .c-cyan { color: var(--cyan); }
+  .c-purple { color: #c084fc; }
+
+  /* Budget Split Bar */
+  .split-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 13px 15px;
+    margin-bottom: 16px;
+  }
+
+  .split-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.76rem;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .split-bar {
+    height: 10px;
+    border-radius: 999px;
+    background: #0b0e16;
+    overflow: hidden;
+    display: flex;
+    gap: 2px;
+  }
+
+  .split-seg {
+    height: 100%;
+    transition: width 0.3s ease;
+  }
+
+  .split-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 9px;
+    font-size: 0.73rem;
+    color: var(--muted);
+  }
+
+  .dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-right: 5px;
+  }
+
+  /* Parts Cards */
+  .parts-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .part-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 14px 16px;
+    transition: 0.16s ease;
+  }
+
+  .part-card:hover {
+    background: var(--card-hover);
+    border-color: rgba(148, 163, 184, 0.28);
+  }
+
+  .part-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .part-tag {
+    font-size: 0.7rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--cyan);
+  }
+
+  .part-title {
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: #fff;
+    margin-top: 2px;
+  }
+
+  .part-meta {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+
+  .part-right {
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .price-line {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 7px;
+    font-size: 1.08rem;
+    font-weight: 800;
+    color: #fff;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .edit-mini {
+    background: #0d111b;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 8px;
+    padding: 3px 8px;
+    font-size: 0.76rem;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+
+  .edit-mini:hover {
+    border-color: var(--neon);
+    color: var(--neon);
+  }
+
+  .avg-note {
+    font-size: 0.73rem;
+    margin-top: 3px;
+  }
+
+  .good { color: var(--neon); }
+  .fair { color: var(--muted); }
+  .over { color: var(--amber); }
+
+  .part-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 11px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(148, 163, 184, 0.09);
+  }
+
+  .policy-pill {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 4px 9px;
+    border-radius: 8px;
+  }
+
+  .policy-strict {
+    background: rgba(251, 113, 133, 0.14);
+    color: #fda4af;
+    border: 1px solid rgba(251, 113, 133, 0.3);
+  }
+
+  .policy-retail {
+    background: rgba(34, 211, 238, 0.14);
+    color: #67e8f9;
+    border: 1px solid rgba(34, 211, 238, 0.3);
+  }
+
+  .policy-flex {
+    background: rgba(0, 230, 118, 0.13);
+    color: #6ee7b7;
+    border: 1px solid rgba(0, 230, 118, 0.3);
+  }
+
+  .shops {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .shop-btn {
+    text-decoration: none;
+    font-size: 0.73rem;
+    font-weight: 700;
+    padding: 5px 9px;
+    border-radius: 8px;
+    background: #0d111b;
+    border: 1px solid var(--border);
+    color: #e2e8f0;
+    transition: 0.15s;
+  }
+
+  .shop-btn:hover {
+    border-color: var(--neon);
+    color: var(--neon);
+    transform: translateY(-1px);
+  }
+
+  .verdict {
+    margin-top: 14px;
+    background: linear-gradient(135deg, rgba(0, 230, 118, 0.09), rgba(34, 211, 238, 0.07));
+    border: 1px solid rgba(0, 230, 118, 0.25);
+    border-radius: 15px;
+    padding: 13px 16px;
+    font-size: 0.83rem;
+    color: #e2e8f0;
+  }
+
+  /* Modal */
+  .modal-bg {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(4, 6, 12, 0.82);
+    backdrop-filter: blur(6px);
+    z-index: 200;
+    justify-content: center;
+    align-items: center;
+    padding: 14px;
+  }
+
+  .modal-bg.open { display: flex; }
+
+  .modal-box {
+    width: 100%;
+    max-width: 760px;
+    max-height: 86vh;
+    background: var(--card-solid);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .modal-head {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .modal-body {
+    padding: 16px 18px;
+    overflow-y: auto;
+  }
+
+  .m-row {
+    display: grid;
+    grid-template-columns: 64px 1fr 125px 105px;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 10px;
+    font-size: 0.83rem;
+  }
+
+  @media (max-width: 620px) {
+    .m-row { grid-template-columns: 1fr 1fr; }
+  }
+
+  .modal-foot {
+    padding: 12px 18px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">⚡</div>
+      <div>
+        <h1>FPS <span class="slash">/</span> <span class="fps">РУБЛЬ</span></h1>
+        <div class="brand-sub">Умный подбор игрового ПК • Контроль магазинов и маркетплейсов</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="pill-btn install-btn" id="installBtn" onclick="installPWA()">📲 Установить PWA</button>
+      <button class="pill-btn" onclick="openEditor()">✏️ Редактор цен</button>
+    </div>
+  </header>
+
+  <div class="rules-bar">
+    <div class="rule-box strict">
+      <strong>🚫 GPU и CPU — только магазины</strong>
+      <p>DNS, Ситилинк, М.Видео, Эльдорадо. Маркетплейсы для видюх и процов отключены.</p>
+    </div>
+    <div class="rule-box retail">
+      <strong>🏪 ОЗУ и платы — приоритет ритейл</strong>
+      <p>Берём в DNS, Ситилинке, М.Видео или Эльдорадо с понятной гарантией.</p>
+    </div>
+    <div class="rule-box flex">
+      <strong>📦 Обвес — магазины + маркетплейсы</strong>
+      <p>БП, SSD, кулеры, корпуса и мелочёвка — и в магазинах, и на Ozon / WB / Я.Маркет.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+    <aside class="glass-card">
+      <div class="section-title">
+        Настройки сборки
+        <span class="hint">v3.3 • Plugins</span>
+      </div>
+
+      <div class="block">
+        <div class="budget-head">
+          <span class="lbl">Бюджет</span>
+          <span class="val" id="budgetLabel">120 000 ₽</span>
+        </div>
+        <div class="step-row">
+          <button type="button" class="step-btn" onclick="stepBudget(-1000)">▼ − 1 000 ₽</button>
+          <button type="button" class="step-btn" onclick="stepBudget(1000)">▲ + 1 000 ₽</button>
+        </div>
+        <input type="range" id="budgetSlider" min="65000" max="360000" step="1000" value="120000" oninput="syncBudget(this.value, true)">
+        <input type="number" id="budgetInput" value="120000" step="1000" oninput="syncBudget(this.value, true)">
+      </div>
+
+      <div class="block">
+        <div class="section-title" style="margin-bottom: 10px;">Режим и упор</div>
+        <div class="chips" id="modeGroup">
+          <div class="chip active" data-val="fps_per_rub" onclick="pick('modeGroup', this)">⚡ Макс. FPS / ₽</div>
+          <div class="chip" data-val="balanced" onclick="pick('modeGroup', this)">⚖️ Сбалансированный</div>
+          <div class="chip" data-val="quality" onclick="pick('modeGroup', this)">🛡️ Качественный</div>
+          <div class="chip" data-val="gpu_focus" onclick="pick('modeGroup', this)">🎮 Упор в видюху</div>
+          <div class="chip" data-val="cpu_focus" onclick="pick('modeGroup', this)">🧠 Упор в проц</div>
+          <div class="chip" data-val="quiet_cold" onclick="pick('modeGroup', this)">❄️ Тихий и холодный</div>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="section-title" style="margin-bottom: 10px;">Память (DDR4 / DDR5)</div>
+        <div class="chips cols-3" id="ramGroup">
+          <div class="chip active" data-val="auto" onclick="pick('ramGroup', this)">Авто</div>
+          <div class="chip" data-val="DDR4" onclick="pick('ramGroup', this)">DDR4</div>
+          <div class="chip" data-val="DDR5" onclick="pick('ramGroup', this)">DDR5</div>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="section-title" style="margin-bottom: 10px;">Разрешение</div>
+        <div class="chips cols-3" id="resGroup">
+          <div class="chip active" data-val="1080p" onclick="pick('resGroup', this)">1080p</div>
+          <div class="chip" data-val="1440p" onclick="pick('resGroup', this)">2K</div>
+          <div class="chip" data-val="2160p" onclick="pick('resGroup', this)">4K</div>
+        </div>
+      </div>
+
+      <button class="cta-btn" onclick="buildPC()">Собрать топ за свои деньги</button>
+    </aside>
+
+    <main>
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="k-lbl">Цена сборки</div>
+          <div class="k-val" id="kTotal">—</div>
+          <div class="k-sub" id="kLeft">Остаток: —</div>
+        </div>
+        <div class="kpi">
+          <div class="k-lbl">Средний FPS</div>
+          <div class="k-val c-cyan" id="kFps">—</div>
+          <div class="k-sub" id="kRes">Ультра • 1080p</div>
+        </div>
+        <div class="kpi">
+          <div class="k-lbl">Цена за 1 FPS</div>
+          <div class="k-val c-neon" id="kRubFps">—</div>
+          <div class="k-sub">Эффективность вложения</div>
+        </div>
+        <div class="kpi">
+          <div class="k-lbl">Платформа</div>
+          <div class="k-val c-purple" id="kPlat" style="font-size: 1.12rem;">—</div>
+          <div class="k-sub" id="kBal">Баланс: —</div>
+        </div>
+      </div>
+
+      <div class="split-card">
+        <div class="split-top">
+          <span>Куда уходят деньги</span>
+          <span id="splitSummary">—</span>
+        </div>
+        <div class="split-bar" id="splitBar"></div>
+        <div class="split-legend" id="splitLegend"></div>
+      </div>
+
+      <div class="parts-stack" id="partsList"></div>
+
+      <div class="verdict" id="verdictBox"></div>
+    </main>
+  </div>
+</div>
+
+<div class="modal-bg" id="editorModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <strong>Редактор цен (сохраняется на устройстве)</strong>
+      <button class="pill-btn" onclick="closeEditor()">✕</button>
+    </div>
+    <div class="modal-body" id="editorContent"></div>
+    <div class="modal-foot">
+      <button class="pill-btn" style="color: var(--rose);" onclick="resetDB()">Сбросить к 3-мес. норме</button>
+      <button class="cta-btn" style="width: auto; padding: 10px 22px; box-shadow: none;" onclick="saveDB()">Сохранить и пересчитать</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const DEFAULT_DB = {
+  gpus: [
+    { id: 'g1', name: 'AMD Radeon RX 6600 8GB', q: 'Radeon RX 6600 8GB', fps1080: 68, fps1440: 46, fps2160: 22, tdp: 132, price: 24990, avg3m: 24500, store: 'DNS / Ситилинк', policy: 'strict_retail', qual: 1 },
+    { id: 'g2', name: 'NVIDIA GeForce RTX 4060 8GB', q: 'GeForce RTX 4060 8GB', fps1080: 84, fps1440: 58, fps2160: 28, tdp: 115, price: 34990, avg3m: 34500, store: 'DNS / М.Видео', policy: 'strict_retail', qual: 2 },
+    { id: 'g3', name: 'NVIDIA GeForce RTX 5050 8GB', q: 'GeForce RTX 5050 8GB', fps1080: 88, fps1440: 61, fps2160: 30, tdp: 130, price: 37990, avg3m: 37000, store: 'DNS / Ситилинк', policy: 'strict_retail', qual: 2 },
+    { id: 'g4', name: 'NVIDIA GeForce RTX 5060 8GB', q: 'GeForce RTX 5060 8GB', fps1080: 106, fps1440: 76, fps2160: 38, tdp: 145, price: 44990, avg3m: 44000, store: 'DNS / Эльдорадо', policy: 'strict_retail', qual: 2 },
+    { id: 'g5', name: 'AMD Radeon RX 7700 XT 12GB', q: 'Radeon RX 7700 XT 12GB', fps1080: 118, fps1440: 89, fps2160: 46, tdp: 245, price: 49990, avg3m: 49500, store: 'Ситилинк / DNS', policy: 'strict_retail', qual: 2 },
+    { id: 'g6', name: 'NVIDIA GeForce RTX 5060 Ti 16GB', q: 'GeForce RTX 5060 Ti 16GB', fps1080: 126, fps1440: 96, fps2160: 51, tdp: 165, price: 57990, avg3m: 57000, store: 'DNS / Ситилинк', policy: 'strict_retail', qual: 3 },
+    { id: 'g7', name: 'NVIDIA GeForce RTX 5070 12GB', q: 'GeForce RTX 5070 12GB', fps1080: 152, fps1440: 122, fps2160: 68, tdp: 250, price: 74990, avg3m: 73500, store: 'DNS / М.Видео', policy: 'strict_retail', qual: 3 },
+    { id: 'g8', name: 'AMD Radeon RX 9070 XT 16GB', q: 'Radeon RX 9070 XT 16GB', fps1080: 165, fps1440: 136, fps2160: 78, tdp: 290, price: 82990, avg3m: 81000, store: 'DNS / Ситилинк', policy: 'strict_retail', qual: 3 },
+    { id: 'g9', name: 'NVIDIA GeForce RTX 5070 Ti 16GB', q: 'GeForce RTX 5070 Ti 16GB', fps1080: 178, fps1440: 148, fps2160: 88, tdp: 300, price: 99990, avg3m: 98000, store: 'DNS / Ситилинк', policy: 'strict_retail', qual: 3 },
+    { id: 'g10', name: 'NVIDIA GeForce RTX 5080 16GB', q: 'GeForce RTX 5080 16GB', fps1080: 205, fps1440: 175, fps2160: 112, tdp: 360, price: 139990, avg3m: 136000, store: 'DNS / Ситилинк', policy: 'strict_retail', qual: 3 }
+  ],
+  cpus: [
+    { id: 'c1', name: 'AMD Ryzen 5 5500', q: 'AMD Ryzen 5 5500', socket: 'AM4', ram: 'DDR4', score: 68, tdp: 65, price: 9390, avg3m: 9200, store: 'Ситилинк / DNS', policy: 'strict_retail', qual: 1 },
+    { id: 'c2', name: 'AMD Ryzen 5 5600', q: 'AMD Ryzen 5 5600', socket: 'AM4', ram: 'DDR4', score: 82, tdp: 65, price: 10990, avg3m: 10800, store: 'DNS / Ситилинк', policy: 'strict_retail', qual: 2 },
+    { id: 'c3', name: 'Intel Core i5-12400F', q: 'Intel Core i5-12400F', socket: 'LGA1700', ram: 'DDR4', score: 84, tdp: 65, price: 11900, avg3m: 11500, store: 'Ситилинк / DNS', policy: 'strict_retail', qual: 2 },
+    { id: 'c4', name: 'AMD Ryzen 5 7500F', q: 'AMD Ryzen 5 7500F', socket: 'AM5', ram: 'DDR5', score: 102, tdp: 65, price: 12990, avg3m: 13200, store: 'Ситилинк / DNS', policy: 'strict_retail', qual: 2 },
+    { id: 'c5', name: 'Intel Core i5-14400F', q: 'Intel Core i5-14400F', socket: 'LGA1700', ram: 'DDR4', score: 96, tdp: 65, price: 13990, avg3m: 14200, store: 'DNS / М.Видео', policy: 'strict_retail', qual: 2 },
+    { id: 'c6', name: 'Intel Core i5-14600KF', q: 'Intel Core i5-14600KF', socket: 'LGA1700', ram: 'DDR5', score: 122, tdp: 125, price: 22990, avg3m: 23500, store: 'Ситилинк / DNS', policy: 'strict_retail', qual: 3 },
+    { id: 'c7', name: 'AMD Ryzen 7 7700', q: 'AMD Ryzen 7 7700', socket: 'AM5', ram: 'DDR5', score: 118, tdp: 65, price: 24990, avg3m: 25500, store: 'DNS / Ситилинк', policy: 'strict_retail', qual: 3 },
+    { id: 'c8', name: 'AMD Ryzen 7 7800X3D', q: 'AMD Ryzen 7 7800X3D', socket: 'AM5', ram: 'DDR5', score: 148, tdp: 120, price: 42990, avg3m: 41500, store: 'DNS / Ситилинк', policy: 'strict_retail', qual: 3 }
+  ],
+  mobos: [
+    { id: 'm1', name: 'MSI A520M-A PRO', q: 'MSI A520M-A PRO', socket: 'AM4', ram: 'DDR4', price: 6290, avg3m: 6100, store: 'DNS / Ситилинк', policy: 'retail_fav', qual: 1 },
+    { id: 'm2', name: 'GIGABYTE B550M DS3H', q: 'GIGABYTE B550M DS3H', socket: 'AM4', ram: 'DDR4', price: 9490, avg3m: 9200, store: 'Ситилинк / DNS', policy: 'retail_fav', qual: 2 },
+    { id: 'm3', name: 'MSI PRO H610M-E DDR4', q: 'MSI PRO H610M-E DDR4', socket: 'LGA1700', ram: 'DDR4', price: 7490, avg3m: 7300, store: 'DNS / М.Видео', policy: 'retail_fav', qual: 1 },
+    { id: 'm4', name: 'GIGABYTE B760M DS3H DDR4', q: 'GIGABYTE B760M DS3H DDR4', socket: 'LGA1700', ram: 'DDR4', price: 11290, avg3m: 11000, store: 'DNS / Ситилинк', policy: 'retail_fav', qual: 2 },
+    { id: 'm5', name: 'MSI PRO B760M-A WIFI DDR5', q: 'MSI PRO B760M-A WIFI', socket: 'LGA1700', ram: 'DDR5', price: 15990, avg3m: 15500, store: 'DNS / Ситилинк', policy: 'retail_fav', qual: 3 },
+    { id: 'm6', name: 'ASRock B650M-HDV/M.2', q: 'ASRock B650M-HDV/M.2', socket: 'AM5', ram: 'DDR5', price: 13490, avg3m: 13200, store: 'Ситилинк / DNS', policy: 'retail_fav', qual: 2 },
+    { id: 'm7', name: 'MSI B650 GAMING PLUS WIFI', q: 'MSI B650 GAMING PLUS WIFI', socket: 'AM5', ram: 'DDR5', price: 18990, avg3m: 18500, store: 'DNS / М.Видео', policy: 'retail_fav', qual: 3 }
+  ],
+  rams: [
+    { id: 'r1', name: '16GB (2x8GB) DDR4 3200MHz', q: 'DDR4 16GB 2x8 3200', ram: 'DDR4', gb: 16, price: 11800, avg3m: 10200, store: 'DNS / Ситилинк', policy: 'retail_fav', qual: 1 },
+    { id: 'r2', name: '16GB (2x8GB) Kingston Fury Beast DDR4 3200', q: 'Kingston Fury Beast DDR4 16GB 3200', ram: 'DDR4', gb: 16, price: 15200, avg3m: 12800, store: 'DNS / М.Видео', policy: 'retail_fav', qual: 2 },
+    { id: 'r3', name: '32GB (2x16GB) DDR4 3200MHz', q: 'DDR4 32GB 2x16 3200', ram: 'DDR4', gb: 32, price: 23400, avg3m: 19800, store: 'Ситилинк / DNS', policy: 'retail_fav', qual: 3 },
+    { id: 'r4', name: '16GB (2x8GB) DDR5 5600MHz', q: 'DDR5 16GB 2x8 5600', ram: 'DDR5', gb: 16, price: 21900, avg3m: 17900, store: 'DNS / Ситилинк', policy: 'retail_fav', qual: 1 },
+    { id: 'r5', name: '32GB (2x16GB) DDR5 6000MHz CL30', q: 'DDR5 32GB 2x16 6000 CL30', ram: 'DDR5', gb: 32, price: 37500, avg3m: 30000, store: 'DNS / Ситилинк', policy: 'retail_fav', qual: 3 }
+  ],
+  ssds: [
+    { id: 's1', name: '512GB NVMe M.2 SSD', q: 'SSD M2 NVMe 512GB', gb: 512, price: 5200, avg3m: 4800, store: 'WB / Ozon / DNS', policy: 'flex_all', qual: 1 },
+    { id: 's2', name: '1TB NVMe M.2 SSD (ADATA / WD)', q: 'SSD M2 NVMe 1TB', gb: 1000, price: 8400, avg3m: 7900, store: 'Ozon / WB / Ситилинк', policy: 'flex_all', qual: 2 },
+    { id: 's3', name: '1TB NVMe M.2 Kingston KC3000', q: 'Kingston KC3000 1TB', gb: 1000, price: 11200, avg3m: 10500, store: 'Ozon / Я.Маркет / DNS', policy: 'flex_all', qual: 3 },
+    { id: 's4', name: '2TB NVMe M.2 (KC3000 / 990 EVO)', q: 'SSD M2 NVMe 2TB', gb: 2000, price: 18600, avg3m: 17500, store: 'Ozon / WB / DNS', policy: 'flex_all', qual: 3 }
+  ],
+  psus: [
+    { id: 'p1', name: 'DeepCool PF550 (550W)', q: 'DeepCool PF550', watts: 550, price: 4100, avg3m: 4200, store: 'WB / Ozon / DNS', policy: 'flex_all', qual: 1 },
+    { id: 'p2', name: 'MONTECH BETA 650 (650W Bronze)', q: 'MONTECH BETA 650', watts: 650, price: 5500, avg3m: 5600, store: 'Ozon / WB / Я.Маркет', policy: 'flex_all', qual: 2 },
+    { id: 'p3', name: 'DeepCool PK750D (750W Bronze)', q: 'DeepCool PK750D', watts: 750, price: 6900, avg3m: 7000, store: 'WB / Ozon / Ситилинк', policy: 'flex_all', qual: 2 },
+    { id: 'p4', name: 'MONTECH CENTURY 850 (850W Gold)', q: 'MONTECH CENTURY 850', watts: 850, price: 11200, avg3m: 11200, store: 'Ozon / Я.Маркет / DNS', policy: 'flex_all', qual: 3 }
+  ],
+  coolers: [
+    { id: 'cl1', name: 'ID-COOLING SE-903-XT', q: 'ID-COOLING SE-903-XT', maxTdp: 130, price: 1350, avg3m: 1400, store: 'WB / Ozon / DNS', policy: 'flex_all', qual: 1 },
+    { id: 'cl2', name: 'ID-COOLING SE-224-XTS', q: 'ID-COOLING SE-224-XTS', maxTdp: 180, price: 2150, avg3m: 2200, store: 'Ozon / WB / Я.Маркет', policy: 'flex_all', qual: 2 },
+    { id: 'cl3', name: 'Thermalright Peerless Assassin 120', q: 'Thermalright Peerless Assassin 120', maxTdp: 260, price: 4600, avg3m: 4700, store: 'Ozon / WB / Я.Маркет', policy: 'flex_all', qual: 3 }
+  ],
+  cases: [
+    { id: 'k1', name: 'Продуваемый корпус mATX/ATX (сетка)', q: 'Корпус сетка кулеры', price: 2800, avg3m: 2800, store: 'WB / Ozon / DNS', policy: 'flex_all', qual: 1 },
+    { id: 'k2', name: 'DeepCool CC560 / ARDOR Rare Minicase', q: 'DeepCool CC560 корпус', price: 4700, avg3m: 4800, store: 'Ozon / WB / Ситилинк', policy: 'flex_all', qual: 2 },
+    { id: 'k3', name: 'MONTECH AIR 903 MAX / Lancool 216', q: 'MONTECH AIR 903 MAX', price: 8200, avg3m: 8300, store: 'Ozon / Я.Маркет / DNS', policy: 'flex_all', qual: 3 }
+  ]
+};
+
+let DB = JSON.parse(localStorage.getItem('pc_builder_v3')) || JSON.parse(JSON.stringify(DEFAULT_DB));
+let lastBuildCtx = null;
+
+function syncBudget(v, autoRebuild = false) {
+  const num = Math.max(55000, Math.min(500000, Number(v) || 120000));
+  document.getElementById('budgetSlider').value = Math.min(360000, Math.max(65000, num));
+  document.getElementById('budgetInput').value = num;
+  document.getElementById('budgetLabel').innerText = num.toLocaleString('ru-RU') + ' ₽';
+  if (autoRebuild) buildPC();
+}
+
+function stepBudget(delta) {
+  const cur = Number(document.getElementById('budgetInput').value) || 120000;
+  syncBudget(cur + delta, true);
+}
+
+function pick(groupId, el) {
+  document.querySelectorAll(`#${groupId} .chip`).forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  buildPC();
+}
+
+function picked(groupId) {
+  return document.querySelector(`#${groupId} .chip.active`).dataset.val;
+}
+
+function calcFps(cpu, gpu, res) {
+  const base = res === '1080p' ? gpu.fps1080 : (res === '1440p' ? gpu.fps1440 : gpu.fps2160);
+  const cap = res === '1080p' ? cpu.score * 1.48 : (res === '1440p' ? cpu.score * 1.66 : cpu.score * 1.9);
+  const fps = Math.round(Math.min(base, cap * 0.86 + base * 0.14));
+  const balance = base > cap * 1.05 ? 'Небольшой упор в CPU' : 'Сбалансировано';
+  return { fps, balance };
+}
+
+function shopLinks(item) {
+  const q = encodeURIComponent(item.q || item.name);
+  const retail = `
+    <a class="shop-btn" href="https://www.dns-shop.ru/search/?q=${q}" target="_blank" rel="noopener">DNS</a>
+    <a class="shop-btn" href="https://www.citilink.ru/search/?text=${q}" target="_blank" rel="noopener">Ситилинк</a>
+    <a class="shop-btn" href="https://www.mvideo.ru/product-list-page?q=${q}" target="_blank" rel="noopener">М.Видео</a>
+    <a class="shop-btn" href="https://www.eldorado.ru/search/catalog.php?q=${q}" target="_blank" rel="noopener">Эльдорадо</a>
+  `;
+  const mp = `
+    <a class="shop-btn" href="https://www.ozon.ru/search/?text=${q}" target="_blank" rel="noopener">Ozon</a>
+    <a class="shop-btn" href="https://www.wildberries.ru/catalog/0/search.aspx?search=${q}" target="_blank" rel="noopener">WB</a>
+    <a class="shop-btn" href="https://market.yandex.ru/search?text=${q}" target="_blank" rel="noopener">Я.Маркет</a>
+  `;
+  if (item.policy === 'strict_retail') return retail;
+  if (item.policy === 'retail_fav') return retail;
+  return retail + mp;
+}
+
+function policyBadge(policy) {
+  if (policy === 'strict_retail') return `<span class="policy-pill policy-strict">🏪 Только магазины (без МП)</span>`;
+  if (policy === 'retail_fav') return `<span class="policy-pill policy-retail">🏪 Магазины (DNS / Ситилинк)</span>`;
+  return `<span class="policy-pill policy-flex">📦 Магазины + WB / Ozon / Я.Маркет</span>`;
+}
+
+function avgBadge(item) {
+  const pct = Math.round(((item.price - item.avg3m) / item.avg3m) * 100);
+  const base = `3 мес: ~${item.avg3m.toLocaleString('ru-RU')} ₽`;
+  if (pct <= -5) return `<div class="avg-note good">${base} (${pct}%)</div>`;
+  if (pct >= 12) return `<div class="avg-note over">${base} (+${pct}%)</div>`;
+  return `<div class="avg-note fair">${base}</div>`;
+}
+
+function editSingle(cat, id) {
+  const item = DB[cat].find(x => x.id === id);
+  if (!item) return;
+  const ans = prompt(`Цена для «${item.name}»\nОриентир за 3 мес: ${item.avg3m.toLocaleString('ru-RU')} ₽`, item.price);
+  if (ans === null) return;
+  const val = Number(ans.replace(/\s+/g, ''));
+  if (!isNaN(val) && val > 100) {
+    item.price = val;
+    localStorage.setItem('pc_builder_v3', JSON.stringify(DB));
+    buildPC();
+  }
+}
+
+function buildPC() {
+  const budget = Number(document.getElementById('budgetInput').value);
+  const mode = picked('modeGroup');
+  const ramPref = picked('ramGroup');
+  const res = picked('resGroup');
+
+  let best = null;
+  let bestScore = -Infinity;
+
+  for (const cpu of DB.cpus) {
+    if (ramPref !== 'auto' && cpu.ram !== ramPref) continue;
+    const mobos = DB.mobos.filter(m => m.socket === cpu.socket && m.ram === cpu.ram);
+    const rams = DB.rams.filter(r => r.ram === cpu.ram);
+    const coolers = DB.coolers.filter(cl => cl.maxTdp >= cpu.tdp);
+
+    for (const mobo of mobos) {
+      for (const ram of rams) {
+        for (const gpu of DB.gpus) {
+          const minWatts = (cpu.tdp + gpu.tdp + 110) * 1.25;
+          const psus = DB.psus.filter(p => p.watts >= minWatts);
+
+          for (const psu of psus) {
+            for (const ssd of DB.ssds) {
+              for (const cooler of coolers) {
+                for (const kase of DB.cases) {
+                  const total = cpu.price + mobo.price + gpu.price + ram.price + ssd.price + cooler.price + kase.price + psu.price;
+                  if (total > budget) continue;
+
+                  const qualAvg = (cpu.qual + mobo.qual + gpu.qual + ram.qual + ssd.qual + cooler.qual + kase.qual + psu.qual) / 8;
+                  if (mode === 'quality' && (psu.qual < 2 || mobo.qual < 2 || ssd.qual < 2)) continue;
+                  if (mode === 'quiet_cold' && (cooler.qual < 2 || kase.qual < 2)) continue;
+
+                  const { fps, balance } = calcFps(cpu, gpu, res);
+                  const rubPerFps = total / fps;
+
+                  let score = 0;
+                  if (mode === 'fps_per_rub') {
+                    score = fps * 115 - rubPerFps * 0.65 + (total / budget) * 25;
+                  } else if (mode === 'balanced') {
+                    score = fps * 82 + qualAvg * 500 + (ram.gb >= 32 ? 320 : 0) + (ssd.gb >= 1000 ? 260 : 0) - rubPerFps * 0.35;
+                  } else if (mode === 'quality') {
+                    score = fps * 60 + qualAvg * 1300 + (ram.gb >= 32 ? 500 : 0) + (ssd.gb >= 1000 ? 450 : 0);
+                  } else if (mode === 'gpu_focus') {
+                    score = gpu.fps1440 * 130 + fps * 35 - rubPerFps * 0.25;
+                  } else if (mode === 'cpu_focus') {
+                    score = cpu.score * 120 + fps * 45 + (ram.gb >= 32 ? 420 : 0);
+                  } else if (mode === 'quiet_cold') {
+                    score = fps * 70 + (cooler.qual + kase.qual + psu.qual) * 650 - (cpu.tdp + gpu.tdp) * 0.4;
+                  }
+
+                  if (score > bestScore) {
+                    bestScore = score;
+                    best = { cpu, mobo, gpu, ram, ssd, cooler, kase, psu, total, fps, rubPerFps, balance };
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  lastBuildCtx = { best, budget, mode, ramPref, res };
+  window.lastBuildCtx = lastBuildCtx;
+  window.DB = DB;
+
+  renderBuild(best, budget, res, mode);
+}
+
+function renderBuild(b, budget, res, mode) {
+  const list = document.getElementById('partsList');
+  if (!b) {
+    document.getElementById('kTotal').innerText = '—';
+    document.getElementById('kFps').innerText = '—';
+    document.getElementById('kRubFps').innerText = '—';
+    document.getElementById('kPlat').innerText = '—';
+    document.getElementById('splitBar').innerHTML = '';
+    document.getElementById('splitLegend').innerHTML = '';
+    list.innerHTML = `<div class="glass-card" style="text-align:center; color: var(--rose);">
+      За <b>${budget.toLocaleString('ru-RU')} ₽</b> с текущими фильтрами собрать конфиг не вышло.<br>
+      Подними бюджет или переключи DDR5 на Авто / DDR4.
+    </div>`;
+    document.getElementById('verdictBox').innerText = '';
+    return;
+  }
+
+  document.getElementById('kTotal').innerText = b.total.toLocaleString('ru-RU') + ' ₽';
+  document.getElementById('kLeft').innerText = `Остаток: ${(budget - b.total).toLocaleString('ru-RU')} ₽`;
+  document.getElementById('kFps').innerText = `~${b.fps} FPS`;
+  document.getElementById('kRes').innerText = `Ультра • ${res}`;
+  document.getElementById('kRubFps').innerText = `${Math.round(b.rubPerFps).toLocaleString('ru-RU')} ₽`;
+  document.getElementById('kPlat').innerText = `${b.cpu.socket} · ${b.cpu.ram}`;
+  document.getElementById('kBal').innerText = b.balance;
+
+  const auxCost = b.ssd.price + b.cooler.price + b.kase.price + b.psu.price;
+  const boardRamCost = b.mobo.price + b.ram.price;
+  const segs = [
+    { lbl: 'Видеокарта', val: b.gpu.price, col: '#00e676' },
+    { lbl: 'Процессор', val: b.cpu.price, col: '#22d3ee' },
+    { lbl: 'Плата + ОЗУ', val: boardRamCost, col: '#a855f7' },
+    { lbl: 'Обвес (БП/SSD/Корпус/Кулер)', val: auxCost, col: '#fbbf24' }
+  ];
+
+  document.getElementById('splitSummary').innerText = `GPU ${Math.round(b.gpu.price / b.total * 100)}% • CPU ${Math.round(b.cpu.price / b.total * 100)}% • Обвес ${Math.round(auxCost / b.total * 100)}%`;
+  document.getElementById('splitBar').innerHTML = segs.map(s =>
+    `<div class="split-seg" style="width:${(s.val / b.total * 100).toFixed(1)}%; background:${s.col};"></div>`
+  ).join('');
+  document.getElementById('splitLegend').innerHTML = segs.map(s =>
+    `<span><i class="dot" style="background:${s.col}"></i>${s.lbl}: <b>${s.val.toLocaleString('ru-RU')} ₽</b></span>`
+  ).join('');
+
+  const items = [
+    { cat: 'Видеокарта', key: 'gpus', it: b.gpu, meta: `TDP ${b.gpu.tdp}W • ${b.gpu.store}` },
+    { cat: 'Процессор', key: 'cpus', it: b.cpu, meta: `${b.cpu.socket} • ${b.cpu.ram} • TDP ${b.cpu.tdp}W • ${b.cpu.store}` },
+    { cat: 'Материнская плата', key: 'mobos', it: b.mobo, meta: `${b.mobo.socket} • ${b.mobo.ram} • ${b.mobo.store}` },
+    { cat: 'Оперативная память', key: 'rams', it: b.ram, meta: `${b.ram.gb} ГБ (${b.ram.ram}) • ${b.ram.store}` },
+    { cat: 'Блок питания', key: 'psus', it: b.psu, meta: `${b.psu.watts}W • ${b.psu.store}` },
+    { cat: 'SSD накопитель', key: 'ssds', it: b.ssd, meta: `${b.ssd.gb} ГБ NVMe • ${b.ssd.store}` },
+    { cat: 'Кулер процессора', key: 'coolers', it: b.cooler, meta: `До ${b.cooler.maxTdp}W • ${b.cooler.store}` },
+    { cat: 'Корпус', key: 'cases', it: b.kase, meta: `Продуваемый • ${b.kase.store}` }
+  ];
+
+  list.innerHTML = items.map(row => `
+    <div class="part-card">
+      <div class="part-head">
+        <div>
+          <div class="part-tag">${row.cat}</div>
+          <div class="part-title">${row.it.name}</div>
+          <div class="part-meta">${row.meta}</div>
+        </div>
+        <div class="part-right">
+          <div class="price-line">
+            ${row.it.price.toLocaleString('ru-RU')} ₽
+            <button class="edit-mini" title="Править цену" onclick="editSingle('${row.key}', '${row.it.id}')">✏️</button>
+          </div>
+          ${avgBadge(row.it)}
+        </div>
+      </div>
+      <div class="part-foot">
+        ${policyBadge(row.it.policy)}
+        <div class="shops">${shopLinks(row.it)}</div>
+      </div>
+    </div>
+  `).join('');
+
+  document.getElementById('verdictBox').innerHTML =
+    `⚡ <b>Итог:</b> <b>~${b.fps} FPS</b> в <b>${res}</b> за <b>${b.total.toLocaleString('ru-RU')} ₽</b> — это <b>~${Math.round(b.rubPerFps)} ₽ за каждый кадр</b>. ` +
+    `Жми кнопки магазинов в карточках, сверяйся с нормой за 3 месяца и обновляй цены по <b>✏️</b>.`;
+}
+
+function openEditor() {
+  const wrap = document.getElementById('editorContent');
+  const map = { gpus: 'GPU', cpus: 'CPU', mobos: 'Плата', rams: 'ОЗУ', psus: 'БП', ssds: 'SSD', coolers: 'Кулер', cases: 'Корпус' };
+  let out = '';
+  for (const [k, arr] of Object.entries(DB)) {
+    arr.forEach((it, idx) => {
+      out += `
+        <div class="m-row">
+          <span class="part-tag">${map[k]}</span>
+          <div><b>${it.name}</b><div style="font-size:0.72rem;color:var(--muted)">3 мес: ~${it.avg3m} ₽</div></div>
+          <input type="text" value="${it.store}" onchange="DB['${k}'][${idx}].store = this.value">
+          <input type="number" value="${it.price}" step="100" onchange="DB['${k}'][${idx}].price = Number(this.value)">
+        </div>
+      `;
+    });
+  }
+  wrap.innerHTML = out;
+  document.getElementById('editorModal').classList.add('open');
+}
+
+function closeEditor() {
+  document.getElementById('editorModal').classList.remove('open');
+}
+
+function saveDB() {
+  localStorage.setItem('pc_builder_v3', JSON.stringify(DB));
+  closeEditor();
+  buildPC();
+}
+
+function resetDB() {
+  localStorage.removeItem('pc_builder_v3');
+  DB = JSON.parse(JSON.stringify(DEFAULT_DB));
+  openEditor();
+  buildPC();
+}
+
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('installBtn').style.display = 'inline-flex';
+});
+
+async function installPWA() {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  document.getElementById('installBtn').style.display = 'none';
+}
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+
+buildPC();
+</script>
+
+<script>
+// === РОЗЕТКА ДЛЯ ПЛАГИНОВ ===
+const PLUGINS = [
+  './ai-prompt.js'
+];
+
+window.FpsPluginAPI = {
+  addTopButton(label, onClick) {
+    const bar = document.querySelector('.top-actions');
+    if (!bar) return null;
+    const btn = document.createElement('button');
+    btn.className = 'pill-btn';
+    btn.type = 'button';
+    btn.textContent = label;
+    btn.onclick = onClick;
+    bar.appendChild(btn);
+    return btn;
+  },
+  getState() {
+    if (typeof window.buildPC === 'function') window.buildPC();
+    return window.lastBuildCtx || null;
+  },
+  getDB() {
+    return window.DB || null;
+  },
+  rebuild() {
+    if (typeof window.buildPC === 'function') window.buildPC();
+  }
+};
+
+(function loadPlugins() {
+  PLUGINS.forEach((src) => {
+    const s = document.createElement('script');
+    s.src = src + '?t=' + Date.now();
+    s.onerror = () => console.warn('Плагин не найден:', src);
+    document.body.appendChild(s);
+  });
+})();
+</script>
+</body>
+</html>
